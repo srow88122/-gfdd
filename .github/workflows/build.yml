@@ -8,7 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip
-        run: for z in *.zip; do unzip -oq "$z"; done
+        run: |
+          for i in 1 2; do
+            find . -name '*.zip' -not -path './.git/*' | while read -r z; do unzip -oq "$z"; done
+          done
+          find . -name pom.xml
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
