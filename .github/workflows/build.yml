@@ -7,13 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Unzip
+        run: for z in *.zip; do unzip -oq "$z"; done
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
-      - name: Unzip
-        run: for z in *.zip; do unzip -oq "$z"; done
       - name: Build
         run: |
           d=$(dirname "$(find . -name pom.xml -not -path '*/target/*' | head -1)")
