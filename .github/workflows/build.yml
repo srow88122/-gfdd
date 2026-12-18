@@ -1,0 +1,27 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Unzip
+        run: for z in *.zip; do unzip -oq "$z"; done
+      - name: Build
+        run: |
+          d=$(dirname "$(find . -name pom.xml -not -path '*/target/*' | head -1)")
+          cd "$d"
+          mvn -B -DskipTests package
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp target/Occlude-*.jar "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Occlude-jar
+          path: out/*.jar
